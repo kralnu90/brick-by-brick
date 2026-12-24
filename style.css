@@ -34,11 +34,13 @@ button{font:inherit;color:inherit}
 .menu .primary{width:calc(100% - 6px)}
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .tile{flex-direction:column;gap:6px;min-height:72px;font-size:17px;padding:8px 4px;text-align:center}
+.tiles.two{grid-auto-flow:row;grid-template-columns:1fr 1fr}.two .tile{flex-direction:row;min-height:54px}
 #pBody .tiles{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:12px}
 #pBody .tile{min-height:84px}
 #ver{color:var(--cream);font-size:15px;align-self:flex-end;margin-top:4px}
 
 #banner{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);width:min(88vw,400px);background:var(--cream);box-shadow:0 0 0 4px var(--ink),0 8px 0 4px var(--ink),inset 0 0 0 4px var(--sun);padding:22px 18px;text-align:center;font-size:30px;line-height:1.12;pointer-events:none;animation:pop .32s steps(5)}
+#banner small{display:block;font-size:18px;line-height:1.15;margin-top:10px}
 #banner div{display:flex;justify-content:center;gap:12px;margin-top:14px;align-items:center}
 #banner canvas,#pBody canvas{image-rendering:pixelated}
 #banner.out{opacity:0;transition:opacity .25s}
@@ -50,13 +52,12 @@ button{font:inherit;color:inherit}
 #end{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,460px);background:var(--cream);box-shadow:0 0 0 4px var(--ink);padding:14px 16px calc(var(--sb) + 10px);display:flex;flex-direction:column;align-items:center;gap:10px;animation:up .5s steps(10)}
 @keyframes up{from{transform:translate(-50%,100%)}}
 #end h2{font-size:21px;line-height:1.1;text-align:center;text-wrap:balance}
-#ba{position:relative;height:min(32vh,300px);aspect-ratio:1;box-shadow:0 0 0 3px var(--ink);overflow:hidden;flex:none}
-#ba canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#baLine{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px var(--ink);left:50%}
-#baLine:after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);background:var(--sun);box-shadow:0 0 0 3px var(--ink)}
-#ba em{position:absolute;bottom:6px;font-style:normal;font-size:15px;background:var(--cream);padding:3px 6px;box-shadow:0 0 0 2px var(--ink)}#ba .l{left:8px}#ba .r{right:8px}
-#baRange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
-#ba:focus-within{outline:4px solid var(--plum);outline-offset:4px}
+/* the picture gives way so the rocket and teddy always fit above the card */
+#ba{height:clamp(96px,calc(100vh - 140*var(--px) - 218px - var(--sb)),36vh);aspect-ratio:1;box-shadow:0 0 0 3px var(--ink);flex:none;image-rendering:pixelated;touch-action:none;cursor:ew-resize}
+#baRow{display:flex;align-items:center;gap:8px;width:100%}
+#baRow button{border:0;background:none;padding:0 4px;min-height:44px;font-size:18px;cursor:pointer}
+#baRange,.set input{height:36px;margin:0;-webkit-appearance:none;appearance:none;background:none}
+#baRange{flex:1;min-width:0}
 .pair{display:flex;align-items:center;gap:12px;width:100%}.pair .primary{flex:1;font-size:26px;min-height:58px}.pair .square{height:56px;width:56px}
 
 #veil{position:fixed;inset:0;background:#2b1d3ab8;display:grid;place-items:center;padding:calc(var(--st) + 12px) 12px calc(var(--sb) + 12px)}
@@ -73,13 +74,14 @@ button{font:inherit;color:inherit}
 .set{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:3px dotted #c9a274}
 .set small{grid-column:1/-1;font-size:15px;line-height:1.15;color:#5b4660}
 .set input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:#5a3f7e;-webkit-appearance:none;appearance:none;background:none}
-.set input::-webkit-slider-runnable-track{height:12px;background:#7d5cab;box-shadow:0 0 0 3px var(--ink)}.set input::-moz-range-track{height:12px;background:#7d5cab;box-shadow:0 0 0 3px var(--ink)}
-.set input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:32px;margin-top:-10px;background:var(--sun);border:3px solid var(--ink);border-radius:0}.set input::-moz-range-thumb{width:20px;height:28px;background:var(--sun);border:3px solid var(--ink);border-radius:0}
+.set input::-webkit-slider-runnable-track,#baRange::-webkit-slider-runnable-track{height:12px;background:#7d5cab;box-shadow:0 0 0 3px var(--ink)}.set input::-moz-range-track,#baRange::-moz-range-track{height:12px;background:#7d5cab;box-shadow:0 0 0 3px var(--ink)}
+.set input::-webkit-slider-thumb,#baRange::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:32px;margin-top:-10px;background:var(--sun);border:3px solid var(--ink);border-radius:0}.set input::-moz-range-thumb,#baRange::-moz-range-thumb{width:20px;height:28px;background:var(--sun);border:3px solid var(--ink);border-radius:0}
 .tog{min-width:78px}.tog[aria-checked=true]{background:#93e07c}.tog[aria-checked=false]{background:#e3d2c0}
 .stack{display:flex;flex-direction:column;gap:10px}.stack .btn{width:calc(100% - 6px);min-height:54px}
 .logo{display:block;margin:0 auto 12px;box-shadow:0 0 0 3px var(--ink)}
 .danger{background:#ff9f8c}
 #update{position:fixed;left:50%;top:calc(var(--st) + 8px);transform:translateX(-50%);width:min(calc(100% - 20px),440px);background:var(--cream);box-shadow:0 0 0 3px var(--ink);display:flex;align-items:center;gap:8px;padding:6px 10px;z-index:9}#update span{flex:1;line-height:1.1}
-@media (min-width:700px) and (min-height:760px){#ba{height:min(30vh,320px)}}
-@media (max-height:480px) and (orientation:landscape){#title{padding-top:6px}#logo{height:42vh;width:auto}.btn.primary{min-height:48px;font-size:24px}.tile{flex-direction:row;min-height:48px}#title .menu{gap:4px}#ba{height:38vh}}
+@media (max-height:480px) and (orientation:landscape){#title{padding-top:6px}#logo{height:42vh;width:auto}.btn.primary{min-height:48px;font-size:24px}.tile{flex-direction:row;min-height:48px}#title .menu{gap:4px}#banner{top:50%}#end{left:auto;right:0;transform:none;width:50%;top:0;justify-content:center;animation:none}#ba{height:calc(100vh - 190px)}}
+@media (max-width:350px){#msg{font-size:15px}#banner{font-size:25px}}
+@media (max-width:350px),(max-height:600px){#end{gap:6px;padding-top:9px}#end h2{font-size:18px}.pair .primary{min-height:50px;font-size:22px}.pair .square{height:48px;width:48px}#ba{height:clamp(96px,calc(100vh - 140*var(--px) - 186px - var(--sb)),36vh)}}
 .reduced *, .reduced *:before,.reduced *:after{animation:none!important;transition:none!important}

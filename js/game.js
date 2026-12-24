@@ -1,7 +1,7 @@
 // The game itself: the pile, sorting, teddy, the rocket and the launch.
 import { canvas,R,ell,rrect,bits,brick,tub,teddy,windowFace,TEDDY,INK,CREAM,COLOURS,SHAPES,COLOUR_KEYS,SHAPE_KEYS,EMBLEM } from './art.js';
 import { drawText } from './font.js';
-import { makeView,drawRoom,drawTrain,drawSky,piece,PIECES,ROCKET,FIXES } from './room.js';
+import { makeView,drawRoom,drawSky,piece,PIECES,ROCKET,FIXES } from './room.js';
 import { play } from './audio.js';
 
 export const SPLIT=[24,20,16], TOTAL=60;
@@ -36,7 +36,7 @@ export const matches=(b,phase,i)=>phase===1?b.colour===COLOUR_KEYS[i]:phase===2?
 
 /* ---------- state ---------- */
 export const G={stage:'title',phase:1,bricks:[],placed:[],V:null,reduced:false,vibrate:true,hooks:{}};
-let cv,c,css=2,bg,bgKey,flights=[],bits2=[],pops=[],lock=0,sel=null,drag=null,light=[1,0,0],tubFill=[],tubAnim=[0,0,0,0],tubFlip=0,hot=-1,shake=0,now=0,last=0,fixed=0,hop=0,hopAmt=0,mood='open',moodT=0,wiggle=0,beats={},beatCheck=0,misses={},train=null,scene={},tray=[],raf,landed=0;
+let cv,c,css=2,bg,bgKey,flights=[],bits2=[],pops=[],lock=0,sel=null,drag=null,light=[1,0,0],tubFill=[],tubAnim=[0,0,0,0],tubFlip=0,hot=-1,shake=0,now=0,last=0,fixed=0,hop=0,hopAmt=0,mood='open',moodT=0,wiggle=0,beats={},beatCheck=0,misses={},scene={},tray=[],raf,landed=0;
 const H=()=>G.hooks, vib=p=>{ if(G.vibrate&&navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} };
 const T=ms=>G.reduced?ms*.45:ms;
 export const sortedCount=()=>G.bricks.filter(b=>b.state==='gone').length;
@@ -48,7 +48,7 @@ export function resize(){ const dpr=Math.min(window.devicePixelRatio||1,4), w=in
   cv.width=Math.ceil(w/css); cv.height=Math.ceil(h/css); cv.style.width=cv.width*css+'px'; cv.style.height=cv.height*css+'px'; const m=H().measure(); G.V=makeView(cv.width,cv.height,Math.ceil(m.top/css),Math.ceil(m.bottom/css)); G.css=css; bgKey=''; c.imageSmoothingEnabled=false; document.documentElement.style.setProperty('--px',css+'px'); }
 
 export function newRoom(seed=(Math.random()*1e9)|0){ G.seed=seed; G.bricks=layout(seed); G.phase=1; G.placed=[]; reset(); G.stage='sort'; }
-function reset(){ flights=[]; bits2=[]; pops=[]; sel=drag=null; lock=0; light=[1,0,0]; tubFill=[[],[],[],[]]; tubFlip=0; fixed=0; hop=hopAmt=0; mood='open'; beats={}; misses={}; train=null; scene={}; tray=[]; bgKey=''; landed=0; shake=0; hot=-1; }
+function reset(){ flights=[]; bits2=[]; pops=[]; sel=drag=null; lock=0; light=[1,0,0]; tubFill=[[],[],[],[]]; tubFlip=0; fixed=0; hop=hopAmt=0; mood='open'; beats={}; misses={}; scene={}; tray=[]; bgKey=''; landed=0; shake=0; hot=-1; }
 export function saveState(){ return {v:1,seed:G.seed,phase:G.phase,gone:G.bricks.filter(b=>b.state==='gone').map(b=>b.id),stage:G.stage==='launch'||G.stage==='end'?'rocket':G.stage,placed:G.placed.slice(),beats:{...beats}}; }
 export function loadState(s,preview){ if(!s||s.v!==1||!['sort','found','rocket'].includes(s.stage)||!Array.isArray(s.gone)||!Array.isArray(s.placed)) throw Error('bad save'); newRoom(s.seed); const gone=new Set(s.gone); G.bricks.forEach(b=>{ if(gone.has(b.id)) b.state='gone'; });
   // work the phase out again from the bricks, so a save can never get stuck between phases
@@ -57,7 +57,7 @@ export function loadState(s,preview){ if(!s||s.v!==1||!['sort','found','rocket']
   if(sortedCount()===TOTAL){ if(s.stage==='rocket'){ G.placed=s.placed.filter(id=>PIECES.some(p=>p.id===id)); startRocket(true); } else foundTeddy(); } else rule(); }
 const changed=()=>H().save&&H().save();
 export function start(){ rule(); H().progress(progress()); if(G.phase===1&&!sortedCount()) banner(1,true); }
-function rule(){ H().rule(G.phase===1?(sortedCount()<3?'Tap a brick, then tap its colour tub. Dragging works too.':'Sort by colour'):G.phase===2?'Sort by shape. Any colour will do.':'Match the colour and the shape'); }
+function rule(){ H().rule(G.phase===1?(!sortedCount()?'Tap a bright brick, then its colour tub. Sleepy bricks wake up later.':sortedCount()<3?'Lovely. Dragging works too.':'Sort by colour, bright bricks first'):G.phase===2?'Sort by shape. Any colour will do.':'Match the colour and the shape'); }
 function banner(p,first){ H().banner(p); if(!first) lock=now+T(1500); }
 
 /* ---------- where things are ---------- */
@@ -78,7 +78,7 @@ const pt=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/css
 function down(e){ if(!e.isPrimary||e.button) return; H().touch(); const [x,y]=pt(e); if(G.paused) return;
   if(G.stage==='sort'){ if(now<lock||tubFlip) return; const t=tubAt(x,y); if(t>=0){ if(sel) attempt(sel,t); else { play('nudge'); tubAnim[t]=1; H().say('Pick a brick first, then a tub.'); } return; }
     const b=brickAt(x,y); if(!b){ if(sel){ sel=null; play('drop'); } return; }
-    if(!active(b)){ b.nudge=1; play('nudge'); H().say('That one is still tucked under. Try the bright bricks.'); return; }
+    if(!active(b)){ b.nudge=1; play('nudge'); H().say('Still asleep under there. Pick a bright one.'); return; }
     const was=sel===b; sel=b; b.lift=b.lift||0; play('lift'); drag={b,x0:x,y0:y,x,y,moved:false,was}; grab(e); }
   else if(G.stage==='rocket'&&!scene.done){ const i=tray.findIndex((p,i)=>p&&Math.abs(x-slotPos(i)[0])<30&&y>G.V.tubTop-4); if(i>=0){ play('lift'); drag={p:tray[i],i,x0:x,y0:y,x,y,moved:false}; grab(e); } }
   else if(G.stage==='found'||G.stage==='rocket'||G.stage==='end'){ const [tx,ty]=G.stage==='end'?[scene.ex||0,scene.ey||0]:teddyPos(); if(!scene.aboard&&Math.abs(x-tx)<34&&Math.abs(y-ty)<42){ doHop(8); play('tap'); mood='happy'; moodT=now+900; } } }
@@ -97,7 +97,7 @@ export function key(k){ if(G.paused) return false; if(G.stage==='sort'&&now>=loc
 function fly(from,to,dur,arc,done,what,spin){ flights.push({from,to,t0:now,dur,arc:G.reduced?0:arc,done,spin,...what}); }
 function attempt(b,t,from){ sel=null; const s=pos(b); from=from||[s[0],s[1]-7]; const r=tubRect(t), mouth=()=>[tubRect(t).x+21,tubRect(t).y+4];
   if(matches(b,G.phase,t)){ b.state='gone'; const n=sortedCount(), lastOne=n===TOTAL; misses={}; changed(); H().progress(progress());
-    fly(from,mouth,T(from[1]>r.y-20?110:300),from[1]>r.y-20?4:34,()=>{ landed=n; play(lastOne?'last':'pop',n); vib(lastOne?[30,40,60]:14); tubAnim[t]=1; tubFill[t].push([b.shape,b.colour]); puff(r.x+21,r.y+4,COLOURS[b.colour].l,7); if(n===3) rule(); fixUp(); nextPhase(); },{b,shrink:true}); }
+    fly(from,mouth,T(from[1]>r.y-20?110:300),from[1]>r.y-20?4:34,()=>{ landed=n; play(lastOne?'last':'pop',n); vib(lastOne?[30,40,60]:14); tubAnim[t]=1; tubFill[t].push([b.shape,b.colour]); puff(r.x+21,r.y+4,COLOURS[b.colour].l,7); if(n<=3) rule(); fixUp(); nextPhase(); },{b,shrink:true}); }
   else { b.state='busy'; const m=misses[b.id]=(misses[b.id]||0)+1; fly(from,()=>{ const p=mouth(); return [p[0],p[1]-10]; },T(200),16,()=>{ play('wrong'); vib(8); tubAnim[t]=-1; const p=mouth(); b.wob=now; fly([p[0],p[1]-10],()=>[mouth()[0],mouth()[1]-10],T(300),0,()=>fly([p[0],p[1]-10],()=>pos(b),T(280),26,()=>{ b.state='pile'; play('drop'); },{b}),{b,wob:true}); 
       const good=[0,1,2,3].findIndex(i=>matches(b,G.phase,i)); if(m>1) setTimeout(()=>{ if(G.stage==='sort') tubAnim[good]=1.4; },T(420));
       H().say(G.phase===1?`Not that tub. This brick is ${b.colour}.`:G.phase===2?`Not that tub. This one is a ${b.shape} ${b.shape==='wheel'?'piece':'brick'}.`:`Not that tub. This is a ${b.colour} ${b.shape}${b.shape==='wheel'?'':' brick'}.`); },{b}); } }
@@ -111,8 +111,8 @@ function checkBeats(){ if(G.phase<2) return; for(const [k,dx,dy,r,need,msg] of B
 
 /* ---------- teddy found, rocket, launch ---------- */
 function doHop(a){ hop=now; hopAmt=G.reduced?Math.min(3,a):a; }
-function foundTeddy(){ G.stage='found'; scene={t:now}; fixed=10; landed=TOTAL; mood='happy'; moodT=now+1e9; doHop(12); play('found'); vib([20,60,20,60,40]); confetti(G.V.tx,G.V.ty-30,G.reduced?10:46); train=now; H().rule('You found teddy!'); H().progress(1); changed(); const id=scene; setTimeout(()=>{ if(scene===id) doHop(10); },700); setTimeout(()=>{ if(scene===id&&G.stage==='found') H().action('Build a rocket','rocket'); },1900); }
-export function startRocket(resume){ G.stage='rocket'; fixed=10; scene={t:now,slide:resume?1:0,sliding:!resume}; train=train||now; mood='happy'; moodT=now+900; H().rule('Tap or drag each piece onto the rocket.'); H().progress(1); const rest=PIECES.filter(p=>!G.placed.includes(p.id)); tray=[0,1,2].map(i=>rest[i]?{...rest[i]}:null); scene.next=3; scene.rest=rest; if(!resume) play('phase'); changed(); if(!rest.length) rocketDone(); }
+function foundTeddy(){ G.stage='found'; scene={t:now}; fixed=10; landed=TOTAL; mood='happy'; moodT=now+1e9; doHop(12); play('found'); vib([20,60,20,60,40]); confetti(G.V.tx,G.V.ty-30,G.reduced?10:46); H().rule('You found teddy!'); H().progress(1); changed(); const id=scene; setTimeout(()=>{ if(scene===id) doHop(10); },700); setTimeout(()=>{ if(scene===id&&G.stage==='found') H().action('Build a rocket','rocket'); },1900); }
+export function startRocket(resume){ G.stage='rocket'; fixed=10; scene={t:now,slide:resume?1:0,sliding:!resume}; mood='happy'; moodT=now+900; H().rule('Tap or drag each piece onto the rocket.'); H().progress(1); const rest=PIECES.filter(p=>!G.placed.includes(p.id)); tray=[0,1,2].map(i=>rest[i]?{...rest[i]}:null); scene.next=3; scene.rest=rest; if(!resume) play('phase'); changed(); if(!rest.length) rocketDone(); }
 function placePiece(i,from){ const p=tray[i]; if(!p||p.busy) return; tray[i]=null; G.placed.push(p.id); const n=G.placed.length; changed(); fly(from||slotPos(i),()=>{ const [x,y]=rocketPos(); return [x+p.x+p.w/2,y+p.y+p.h/2]; },T(from?140:320),from?0:22,()=>{ p.on=true; scene.on=(scene.on||0)+1; play('piece',n-1); vib(16); const [x,y]=rocketPos(); puff(x+p.x+p.w/2,y+p.y+p.h/2,CREAM,8); doHop(4); if(n%4===0){ mood='happy'; moodT=now+700; } if(G.placed.length===PIECES.length&&!flights.some(f=>f.p)) rocketDone(); },{p,place:true}); 
   const nx=scene.rest[scene.next++]; if(nx) setTimeout(()=>{ if(G.stage==='rocket'){ tray[i]={...nx,born:now}; } },T(180)); }
 function rocketDone(){ if(scene.done) return; scene.done=true; const id=scene; H().rule('Rocket ready! Helmet on, teddy.'); mood='happy'; moodT=now+1e9;
@@ -138,7 +138,6 @@ function draw(dt){ const V=G.V; c.setTransform(1,0,0,1,0,0);
   if(G.stage==='launch'||G.stage==='end') return drawLaunch(dt);
   const st=Math.floor((G.stage==='sort'||G.stage==='title'?landed/TOTAL:1)*10+1e-6), key=st+'|'+V.W+'|'+V.H+'|'+V.hudB; if(key!==bgKey){ bgKey=key; bg=canvas(V.W,V.H); drawRoom(bg.x,V,st/10); }
   c.drawImage(bg,0,0);
-  if(train!==null) drawTrain(c,V,G.reduced?.1:(now-train)/14000);
   if(scene.sliding){ scene.slide=Math.min(1,(now-scene.t)/T(700)); if(scene.slide===1) scene.sliding=false; }
   if(G.stage==='rocket') drawRocketSpot();
   drawTeddy();
@@ -146,9 +145,11 @@ function draw(dt){ const V=G.V; c.setTransform(1,0,0,1,0,0);
   if(G.stage==='sort') drawTubs(dt); else if(G.stage==='rocket'&&!scene.done) drawTray();
   drawFlights(); drawHeld(); drawBits(dt); }
 export function drawPile(c,V,sel,drag,t=0,fresh){ const P=b=>b.abs?[V.tx+b.x,V.ty+b.y]:[V.cx+b.x,V.pileTop+b.y*V.pileH];
-  for(const b of G.bricks){ if(!fresh&&(b.state!=='pile'||(b===sel))) continue; const s=brick(b.shape,b.colour,b.tilt); let [x,y]=P(b); if(b.nudge&&!fresh){ x+=Math.sin(b.nudge*18)*1.6*b.nudge; b.nudge=Math.max(0,b.nudge-.05); } x=Math.round(x-s.w/2); y=Math.round(y-s.h/2);
-    c.globalAlpha=.28; c.drawImage(s.shade,x+1,y+3); c.globalAlpha=1; c.drawImage(s.img,x,y); const li=fresh?(b.layer===1?1:0):light[b.layer-1]; if(li<1){ c.globalAlpha=1-li; c.drawImage(s.dark[clamp(b.layer-(fresh?1:G.phase),1,2)],x,y); c.globalAlpha=1; } } }
-export const drawPileFresh=(cx,V)=>{ drawPile(cx,V,null,null,0,true); };
+  const keep=fresh?Math.round(G.bricks.length*(1-t)):0, top=keep?G.bricks[keep-1].layer:0;
+  for(const b of G.bricks){ if(fresh&&b.id>=keep) break; if(!fresh&&(b.state!=='pile'||(b===sel))) continue; const s=brick(b.shape,b.colour,b.tilt); let [x,y]=P(b); if(b.nudge&&!fresh){ x+=Math.sin(b.nudge*18)*1.6*b.nudge; b.nudge=Math.max(0,b.nudge-.05); } x=Math.round(x-s.w/2); y=Math.round(y-s.h/2);
+    const li=fresh?(b.layer===top?1:0):light[b.layer-1]; if(li>0){ c.globalAlpha=.32*li; c.drawImage(s.shade,x+1,y+3); c.globalAlpha=1; c.drawImage(s.img,x,y); } if(li<1){ c.globalAlpha=1-li; c.drawImage(s.nap,x,y); c.globalAlpha=1; } } }
+// The pile as it was when p of it had been tidied (bricks are numbered from the bottom up)
+export const drawPileFresh=(cx,V,p)=>drawPile(cx,V,null,null,p,true);
 function drawHeld(){ if(sel&&sel.state==='pile'){ const s=brick(sel.shape,sel.colour,sel.tilt); let [x,y]=pos(sel); sel.lift=Math.min(1,(sel.lift||0)+.2); const dr=drag&&drag.moved; if(dr){ x=drag.x; y=drag.y-12; } else y-=6*sel.lift+(G.reduced?0:Math.round(Math.sin(now/260))); x=Math.round(x-s.w/2); y=Math.round(y-s.h/2); c.globalAlpha=.34; c.drawImage(s.shade,x+3,y+(dr?14:11)); c.globalAlpha=1; c.drawImage(s.lit,x-3,y-3); }
   if(drag&&drag.p&&drag.moved){ const q=piece(drag.p); blit(q.lit,drag.x-drag.p.w/2-3,drag.y-12-drag.p.h/2-3); } }
 function drawFlights(){ for(const f of flights){ const k=clamp((now-f.t0)/f.dur,0,1),e=ease(k),to=f.to(); let x=f.from[0]+(to[0]-f.from[0])*e,y=f.from[1]+(to[1]-f.from[1])*e-Math.sin(k*Math.PI)*f.arc; if(f.wob&&!G.reduced) x+=Math.sin(k*Math.PI*5)*4*(1-k*.4);
@@ -183,7 +184,7 @@ function drawBits(dt){ const s=dt/1000; bits2=bits2.filter(b=>b.end>now); for(co
 function drawLaunch(dt){ const V=G.V,[rx,ry]=rocketPos(); let alt=0,cam=0,fade=0;
   if(scene.lift){ const s=(now-scene.lift)/1000, D=G.reduced?1.8:6; if(G.reduced){ alt=s*30; fade=clamp(s/1.4,0,1); } else { alt=s<4?26*s*s*s*.9:26*64*.9+(s-4)*1100*(1-(s-4)/6); cam=Math.max(0,alt-Math.min(alt,24)); } if(s>=D){ endScene(); } }
   const end=G.stage==='end'; if(end) cam=2940; const sh=scene.lift&&!G.reduced&&!end?Math.max(0,1-(now-scene.lift)/3200)*2.4:0, sx=Math.round((Math.random()-.5)*2*sh);
-  cam=Math.round(cam); drawSky(c,V,cam,now,G.reduced); if(cam<V.H+20){ if(!bg||bgKey!=='L'+V.W+V.H){ bgKey='L'+V.W+V.H; bg=canvas(V.W,V.H); drawRoom(bg.x,V,1); } c.drawImage(bg,sx,cam); if(!end&&train!==null&&!cam) drawTrain(c,V,G.reduced?.1:(now-train)/14000); }
+  cam=Math.round(cam); drawSky(c,V,cam,now,G.reduced); if(cam<V.H+20){ if(!bg||bgKey!=='L'+V.W+V.H){ bgKey='L'+V.W+V.H; bg=canvas(V.W,V.H); drawRoom(bg.x,V,1); } c.drawImage(bg,sx,cam); }
   if(fade&&!end){ c.globalAlpha=fade; drawSky(c,V,2940,now,true); c.globalAlpha=1; }
   if(end) return drawEnd(dt);
   const x=rx+sx, y=ry-alt+cam+(scene.count?Math.round(Math.sin(now/30)*.5):0);
@@ -193,14 +194,17 @@ function drawLaunch(dt){ const V=G.V,[rx,ry]=rocketPos(); let alt=0,cam=0,fade=0
   else ell(c,x+47,ry+ROCKET.h+1,44,6,'rgba(43,29,58,.3)');
   for(const p of PIECES) blit(piece(p).img,x+p.x,y+p.y); blit(windowFace(),x+34,y+47);
   if(scene.count){ const k=(now-scene.ct)/800, s=G.reduced?8:k<.12?10:8; drawText(c,String(scene.count),V.cx-50,V.ty-34,'#ffe08a',{scale:s,align:.5,outline:INK}); } }
-function drawEnd(dt){ const V=G.V, area=(H().endTop()/css)||V.H*.5, t=now-scene.t, still=G.reduced, mid=area/2, bob=still?0:Math.sin(now/700)*4, inn=still?1:ease(clamp(t/1400,0,1));
-  // Earth peeping up behind the card
-  const er=Math.max(150,V.W*.75); ell(c,V.cx,area+er*.93-21,er,er*.93,'#22407f'); ell(c,V.cx,area+er*.93-18,er-3,er*.93-1,'#3c7ce0'); ell(c,V.cx-60,area+14,34,14,'#3fa856'); ell(c,V.cx+48,area+8,30,9,'#3fa856'); ell(c,V.cx+6,area+2,18,4,'#eef6ff');
-  const rx=V.cx-90-(1-inn)*10, ry=mid-ROCKET.h/2-2-bob*.6; for(const p of PIECES) blit(piece(p).img,rx+p.x,ry+p.y+(1-inn)*160);
-  scene.ex=Math.round(V.cx+(-43+inn*88)); scene.ey=Math.round(mid+6+bob-Math.sin(inn*Math.PI)*24); let hy=0; const hk=(now-hop)/420; if(hop&&hk<1) hy=Math.sin(hk*Math.PI)*hopAmt;
-  if(inn>.05) blit(teddy(moodT>now?mood:'happy',true,still?1:1+(Math.floor(now/260)%2)*2),scene.ex-TEDDY.cx,scene.ey-TEDDY.cy-hy); drawBits(dt); }
+// Teddy and the rocket have landed on the moon. Everything stands on ground that is always above the card.
+function drawEnd(dt){ const V=G.V, m=H().endBox(), x0=m.left/css, x1=m.right/css, ground=Math.round(m.bottom/css)-7, cx=Math.round((x0+x1)/2), t=now-scene.t, still=G.reduced, inn=still?1:ease(clamp(t/1300,0,1)), out=still?1:clamp((t-1500)/650,0,1);
+  const ex=cx+58, ey=Math.max(18,ground-114); ell(c,ex,ey,14,14,INK); ell(c,ex,ey,13,13,'#3c7ce0'); ell(c,ex-4,ey-4,6,4,'#3fa856'); ell(c,ex+5,ey+5,5,4,'#3fa856'); R(c,ex-2,ey+9,7,2,'#eef6ff');
+  const mr=Math.max(260,V.W*1.1); ell(c,cx,ground-9+mr,mr,mr,INK); ell(c,cx,ground-8+mr,mr,mr,'#cfd4ea'); ell(c,cx,ground-4+mr,mr,mr,'#b9bfdc'); for(const [a,w] of [[-104,9],[-4,7],[96,8]]) ell(c,cx+a,ground+3,w,2.2,'#9aa1c6');
+  const rx=cx-86, ry=ground-ROCKET.h-1-Math.round((1-inn)*(ground+30)); ell(c,rx+47,ground-1,40*inn+2,4,'rgba(43,29,58,.35)');
+  if(inn<1&&t>60){ const fl=9+Math.random()*7; ell(c,rx+47,ry+ROCKET.h+fl*.5,8,fl,'#e8733a'); ell(c,rx+47,ry+ROCKET.h+fl*.3,5,fl*.6,'#ffe08a'); } for(const p of PIECES) blit(piece(p).img,rx+p.x,ry+p.y); if(!out) blit(windowFace(),rx+34,ry+47);
+  let hy=0; const hk=(now-hop)/420; if(hop&&hk<1) hy=Math.sin(hk*Math.PI)*hopAmt; const tx=Math.round(rx+47+(cx+46-rx-47)*ease(out)), ty=ground-36; scene.ex=tx; scene.ey=ty;
+  if(out){ if(!scene.out){ scene.out=1; play('pop',4); } if(out===1&&scene.out===1){ scene.out=2; play('drop'); puff(tx,ground,'#eef0fb',10); } ell(c,tx,ground-1,28,4,'rgba(43,29,58,.35)'); blit(teddy('happy',true,still?1:1+(Math.floor(now/260)%2)*2),tx-TEDDY.cx,ty-TEDDY.cy-hy-(still?0:Math.sin(out*Math.PI)*22)); }
+  scene.box=[rx,ry,cx+46+34-rx,ground-ry]; drawBits(dt); }
 
 // Read-only helpers for the automated tests in tests/
-export const debug={seen:()=>Object.fromEntries(BEATS.map(b=>[b[0],seen(b[1],b[2],b[3])])),state:()=>({stage:G.stage,phase:G.phase,sorted:sortedCount(),landed,sel:sel&&sel.id,locked:now<lock||!!tubFlip,busy:flights.length,beats:{...beats},placed:G.placed.length,err:G.err&&String(G.err.stack)}),
+export const debug={seen:()=>Object.fromEntries(BEATS.map(b=>[b[0],seen(b[1],b[2],b[3])])),state:()=>({stage:G.stage,phase:G.phase,sorted:sortedCount(),landed,sel:sel&&sel.id,locked:now<lock||!!tubFlip,busy:flights.length,beats:{...beats},placed:G.placed.length,err:G.err&&String(G.err.stack),box:scene.box&&scene.box.map(v=>v*css)}),
  spots:()=>G.bricks.filter(active).map(b=>{ const s=brick(b.shape,b.colour,b.tilt),[bx,by]=pos(b); let vis=0,all=0,sx=0,sy=0; const free=[]; for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++) if(s.hit(x,y)){ all++; const X=Math.round(bx-s.w/2)+x,Y=Math.round(by-s.h/2)+y; if(brickAt(X+.5,Y+.5,true)===b){ vis++; sx+=X; sy+=Y; free.push([X,Y]); } } const mx=sx/vis,my=sy/vis; free.sort((p,q)=>Math.hypot(p[0]-mx,p[1]-my)-Math.hypot(q[0]-mx,q[1]-my)); const f=free[0]; return {id:b.id,colour:b.colour,shape:b.shape,vis:vis/all,x:f?(f[0]+.5)*css:null,y:f?(f[1]+.5)*css:null,w:s.w*css,h:s.h*css,tub:[0,1,2,3].filter(i=>matches(b,G.phase,i))}; }),
  tub:i=>{ const r=tubRect(i); return [(r.x+21)*css,(r.y+34)*css]; }, tray:()=>tray.map((p,i)=>p&&!p.busy?[slotPos(i)[0]*css,slotPos(i)[1]*css]:null), rocket:()=>{ const [x,y]=rocketPos(); return [(x+47)*css,(y+60)*css]; }};

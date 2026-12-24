@@ -20,9 +20,9 @@ export function drawRoom(c,V,prog){
   for(let y=fy,j=0;y<H;y+=13,j++){ R(c,0,y,W,13,j%2?'#dcab78':'#d5a16c'); R(c,0,y+12,W,1,'#b57f52'); for(let x=(cx+j*37)%74-74;x<W;x+=74){ R(c,x,y,1,12,'#b57f52'); R(c,x+20,y+5,9,1,'#c8935f'); } }
   R(c,0,fy,W,3,'#a87448');
   sides(c,V,on);
-  // bunting
-  if(fy-hudB>58){ const by=hudB+4, cols=['#e0483f','#f8c53a','#3c7ce0','#3fa856'];
-    for(let i=0;i<9;i++){ const x=cx-88+i*20, sag=on(8)?Math.round(6-((i-4)**2)*.36):Math.round(i*2.4-2), k=cols[i%4]; R(c,x,by+sag,20,1,INK); poly(c,[[x+3,by+sag],[x+16,by+sag],[x+9,by+sag+13]],INK); poly(c,[[x+5,by+sag+1],[x+14,by+sag+1],[x+9,by+sag+10]],k); } }
+  // bunting: a reward, so it isn't there at all until 80%
+  if(on(8)&&fy-hudB>58){ const by=hudB+4, cols=['#e0483f','#f8c53a','#3c7ce0','#3fa856'];
+    for(let i=0;i<9;i++){ const x=cx-88+i*20, sag=Math.round(6-((i-4)**2)*.36), k=cols[i%4]; R(c,x,by+sag,20,1,INK); poly(c,[[x+3,by+sag],[x+16,by+sag],[x+9,by+sag+13]],INK); poly(c,[[x+5,by+sag+1],[x+14,by+sag+1],[x+9,by+sag+10]],k); } }
   // window
   const wh=Math.min(74,fy-22-(hudB+(fy-hudB>58?18:4))), wy=fy-24-wh, wx=cx-24, ww=48;
   if(wh>16){ R(c,wx-2,wy-2,ww+4,wh+4,INK); R(c,wx-1,wy-1,ww+2,wh+2,'#fff1d6'); R(c,wx+2,wy+2,ww-4,wh-4,INK); R(c,wx+3,wy+3,ww-6,wh-6,on(2)?'#9fe0f5':'#7f9cc0');
@@ -61,12 +61,6 @@ function track(c,V){ const {trackX:x,trackY:y,trackW:w,trackH:h,tx,ty}=V;
   const mid=y+(h>>1); ell(c,tx,mid,52,Math.min(48,h/2-22),'#b592e0'); star(tx,mid,Math.min(46,h/2-24),'#ffe08a');
   for(const [a,b] of [[-1,-1],[1,1]]){ const X=tx+a*(w/2-32),Y=mid+b*(h/2-31); ell(c,X,Y,8,8,'#ffe08a'); ell(c,X+4,Y-2,7,7,'#9a72cf'); } for(const [a,b] of [[1,-1],[-1,1]]) star(tx+a*(w/2-32),mid+b*(h/2-31),8,CREAM);
 }
-// Where the toy train is on its track, t from 0 to 1
-export function trackPos(V,t){ const i=5,x=V.trackX+i,y=V.trackY+i,w=V.trackW-2*i-1,h=V.trackH-2*i-1,r=20, sw=w-2*r,sh=h-2*r,arc=Math.PI*r/2; let d=((t%1)+1)%1*(2*sw+2*sh+4*arc);
-  const seg=[[sw,s=>[x+r+s,y]],[arc,s=>[x+w-r+Math.sin(s/r)*r,y+r-Math.cos(s/r)*r]],[sh,s=>[x+w,y+r+s]],[arc,s=>[x+w-r+Math.cos(s/r)*r,y+h-r+Math.sin(s/r)*r]],[sw,s=>[x+w-r-s,y+h]],[arc,s=>[x+r-Math.sin(s/r)*r,y+h-r+Math.cos(s/r)*r]],[sh,s=>[x,y+h-r-s]],[arc,s=>[x+r-Math.cos(s/r)*r,y+r-Math.sin(s/r)*r]]];
-  for(const [l,f] of seg){ if(d<=l) return f(d); d-=l; } return [x+r,y]; }
-export function drawTrain(c,V,t){ const per=2*(V.trackW+V.trackH); ['#e0483f','#f8c53a','#3c7ce0'].forEach((k,i)=>{ const [x,y]=trackPos(V,t-i*14/per).map(Math.round); R(c,x-6,y+3,13,3,'rgba(43,29,58,.35)'); R(c,x-6,y-7,13,11,INK); R(c,x-5,y-6,11,9,k); R(c,x-5,y-6,11,2,'rgba(255,255,255,.45)'); if(i===0){ R(c,x-2,y-12,5,6,INK); R(c,x-1,y-11,3,5,'#fff1d6'); } else R(c,x-3,y-4,7,3,'rgba(43,29,58,.45)'); }); }
-
 // Extra furniture that only wide screens have room for.
 function sides(c,V,on){ const {W,cx,floorY:fy}=V; if(W<236) return;
   // left: bed
@@ -117,5 +111,7 @@ export function drawSky(c,V,cam,time,still){ const {W,H}=V, base=cam; // screen 
   const my=Math.round(base-760); if(my>-40&&my<H+40){ const x=V.cx+62; ell(c,x,my,20,20,INK); ell(c,x,my,19,19,'#cfd4ea'); ell(c,x-3,my-3,14,14,'#eef0fb'); ell(c,x+6,my+4,4,4,'#b3b9da'); ell(c,x-8,my-4,3,3,'#b3b9da'); ell(c,x,my+11,2.5,2,'#b3b9da'); }
   if(base>-14&&base<H+14){ R(c,0,base-13,W,13,INK); for(let x=-(6);x<W;x+=12){ R(c,x,base-12,11,5,'#d9634f'); R(c,x+6,base-6,11,5,'#b84a45'); } } }
 
-// A small still of the room for the before/after picture
-export function snapshot(after,drawPile){ const V=makeView(188,330,46,0), full=canvas(V.W,V.H); drawRoom(full.x,V,after?1:0); full.x.drawImage(teddy(after?'happy':'open'),V.tx-TEDDY.cx,V.ty-TEDDY.cy); if(!after) drawPile(full.x,V); const y=V.floorY-52,o=canvas(V.W,V.tubTop-2-y); o.x.drawImage(full,0,-y); return o; }
+// The room at any point of the tidy-up, from 0 (buried) to 1 (clean), for the before/after picture
+const SV=makeView(188,330,46,0), SY=SV.floorY-52, rooms={};
+export const SNAP=[SV.W,SV.tubTop-2-SY];
+export function snapshot(x,p,drawPile){ const st=Math.floor(p*10+1e-6); if(!rooms[st]){ rooms[st]=canvas(SV.W,SV.H); drawRoom(rooms[st].x,SV,st/10); } x.save(); x.translate(0,-SY); x.drawImage(rooms[st],0,0); x.drawImage(teddy(p>=1?'happy':'open'),SV.tx-TEDDY.cx,SV.ty-TEDDY.cy); drawPile(x,SV,p); x.restore(); }

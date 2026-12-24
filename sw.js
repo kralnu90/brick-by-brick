@@ -1,6 +1,6 @@
 // Offline support. Everything is served from one saved copy per version, so files from two versions never mix.
 // Bump VERSION with js/version.js and version.json.
-const VERSION='0.1.0', CACHE='brickbybrick-'+VERSION;
+const VERSION='0.1.1', CACHE='brickbybrick-'+VERSION;
 const FILES=['./','index.html','style.css','manifest.webmanifest','fonts/brick-pixel.woff2','js/main.js','js/version.js','js/game.js','js/room.js','js/art.js','js/font.js','js/audio.js','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/kralnu-logo.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
 self.addEventListener('message',e=>{ if(e.data==='go') self.skipWaiting(); });

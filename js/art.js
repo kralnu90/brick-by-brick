@@ -61,14 +61,15 @@ function turn(src,deg){
   for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){ const X=x+.5-ow/2,Y=y+.5-oh/2, sx=Math.floor((X*co+Y*si+w/2)*8), sy=Math.floor((-X*si+Y*co+h/2)*8); if(sx>=0&&sy>=0&&sx<W&&sy<H) t[y*ow+x]=d[sy*W+sx]; }
   o.x.putImageData(im,0,0); return o; }
 const brickCache={};
-// Returns {img, lit (white outline version), shade, dark1, dark2, w, h, mask}
+// Returns the sprite, a white-outlined version, a shadow, a sleeping version, its size and a hit test
 export function brick(shape,colour,deg=0){
   const key=shape+colour+deg; if(brickCache[key]) return brickCache[key];
   const {o,at,p}=rawBrick(shape,colour), img=o.width&&turn(o,deg), out=canvas(img.width,img.height); out.x.drawImage(img,0,0);
   if(EMBLEM[colour]){ const a=deg*Math.PI/180, dx=at[0]-o.width/2, dy=at[1]-o.height/2; const ex=Math.round(img.width/2+dx*Math.cos(a)-dy*Math.sin(a)-4.5), ey=Math.round(img.height/2+dx*Math.sin(a)+dy*Math.cos(a)-4.5); bits(out.x,EMBLEM[colour],ex,ey,o.hub?(colour==='yellow'?p.e:p.d):p.e); }
-  const dim=a=>{ const t=canvas(out.width,out.height); t.x.drawImage(out,0,0); t.x.globalCompositeOperation='source-atop'; R(t.x,0,0,t.width,t.height,`rgba(58,42,84,${a})`); return t; };
+  // Asleep: flat dusk grey, eyes shut, no badge. Reads as 'not yet' without needing colour.
+  const nap=()=>{ const q=EMBLEM[colour]?brick(shape,'none',deg).img:out,t=canvas(out.width,out.height); t.x.drawImage(img,0,0); t.x.globalCompositeOperation='source-atop'; t.x.globalAlpha=.55; t.x.drawImage(q,0,0); t.x.globalAlpha=1; R(t.x,0,0,t.width,t.height,'rgba(70,56,104,.66)'); t.x.globalCompositeOperation='source-over'; const a=deg*Math.PI/180,dx=at[0]-o.width/2,dy=at[1]-o.height/2; bits(t.x,['#...#.#...#','#...#.#...#','.###...###.'],Math.round(img.width/2+dx*Math.cos(a)-dy*Math.sin(a)-5.5),Math.round(img.height/2+dx*Math.sin(a)+dy*Math.cos(a)-1.5),'#cdbfe6'); return t; };
   const alpha=out.x.getImageData(0,0,out.width,out.height).data;
-  return brickCache[key]={img:out,lit:outlined(outlined(out,'#ffffff',2),INK),shade:silhouette(out,'#2b1d3a'),dark:[null,dim(.5),dim(.66)],w:out.width,h:out.height,hit:(x,y)=>x>=0&&y>=0&&x<out.width&&y<out.height&&alpha[((y|0)*out.width+(x|0))*4+3]>0};
+  return brickCache[key]={img:out,lit:outlined(outlined(out,'#ffffff',2),INK),shade:silhouette(out,'#2b1d3a'),get nap(){ return this._n||(this._n=nap()); },w:out.width,h:out.height,hit:(x,y)=>x>=0&&y>=0&&x<out.width&&y<out.height&&alpha[((y|0)*out.width+(x|0))*4+3]>0};
 }
 
 /* ---------- teddy ---------- */
