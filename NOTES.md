@@ -1,6 +1,6 @@
 # NOTES: handover
 
-**Status:** v0.1.1, live at kralnugames.com/brick-by-brick/ but unlisted. Muse playtested v0.1.0; nobody has playtested v0.1.1 yet. Not on the hub and not announced; `noindex` is set in `index.html`.
+**Status:** v0.1.1, live at kralnugames.com/brick-by-brick/ but unlisted. Muse playtested v0.1.0. Kris has played v0.1.1 and cleared a 1,000 pile (see Playtests). Not on the hub and not announced; `noindex` is set in `index.html`.
 
 ## Who worked on it
 - Kris: ideas, design, testing
@@ -9,6 +9,29 @@
 - Gemini: not used, so not credited
 
 No third-party assets. The logo in Credits is Kralnu's own, from kralnugames.com.
+
+## Playtests
+**Kris, v0.1.1, 1,000-brick pile, Pixel 10**
+- Took 15 to 20 minutes, about a brick a second.
+- Stayed fun: "tickles a nice spot in my brain". The sounds kept Kris going, "quite therapeutic".
+- A bit easy, on autopilot.
+- Finding teddy was "a little underwhelming but sweet".
+
+## Next update (agreed by Kris and Muse, not started)
+Queue: File by File is built first. After it reports back, Brick by Brick gets one update that merges these ideas with Muse's Thinky Mountain brief.
+
+Big and Ridiculous piles only:
+- The rule changes every few layers, and the colour-and-shape pairs swap as you go.
+- More shapes.
+- Tubs shuffle at phase changes: gentle, animated, never mid-layer.
+
+Teddy and the ending:
+- Signs of life on the way down, and a burst-out rescue.
+- Gold rocket for clearing 1,000, and the brick count on the end screen.
+
+Locked: the 60-brick Cosy room is untouched. No timer, no fail state.
+
+Not yet: a 2,000 pile. Checking its speed is fine, but don't ship it until the changes above have landed and Kris still wants bigger.
 
 ## How it works
 - `js/art.js` bricks, teddy, tubs, icons and logo, all drawn in code. `js/room.js` room, rocket and sky.
@@ -30,8 +53,7 @@ No third-party assets. The logo in Credits is Kralnu's own, from kralnugames.com
 3. Run the tests in the README.
 
 ## Known limits
-- 1,000 bricks takes a long time by hand. How long, and whether it stays fun, is untested.
-- Sound, music and vibration have not been judged on a real phone by a person.
+- Not yet tried on an iPhone.
 - iPhone browsers don't support vibration; Settings says so.
 - Phones held sideways work but bricks get small. The installed app locks to portrait.
 - On phones 320px wide the pixels are slightly uneven, to keep bricks big enough to tap.
