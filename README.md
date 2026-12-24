@@ -6,7 +6,7 @@ Free, in your browser, on phone or desktop. It works offline once it has loaded.
 
 A cosy pixel-art tidy-up from Kralnu Games. One playroom, 60, 300 or 1,000 bricks, a buried teddy and a rocket.
 
-Prototype **v0.1.1**. HTML, CSS and JavaScript with no build step, no ads, no accounts and no tracking.
+Early version **v0.1.2**. HTML, CSS and JavaScript with no build step, no ads, no accounts and no tracking.
 
 **Run it:** `python3 -m http.server 8123` in this folder, then open `http://localhost:8123`.
 
@@ -17,6 +17,7 @@ Prototype **v0.1.1**. HTML, CSS and JavaScript with no build step, no ads, no ac
 - `node tests/play.cjs http://localhost:8123/ <screenshot folder> phone` – full playthrough (`phone`, `small`, `tall` or `desktop`; add `reduced` for reduced motion)
 - `node tests/big.cjs http://localhost:8123/ <screenshot folder> 1000` – clears a whole big pile (`300` or `1000`)
 - `node tests/pwa.cjs` – install, offline, update and Back button
+- `node tests/update.cjs` – updates with a stale cache, no signal or a failed file, and resetting from the pause menu
 
 Ideas, design and testing by Kris. Built with Claude, an AI by Anthropic. Produced with Muse, an AI by Meta.
 

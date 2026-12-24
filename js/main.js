@@ -58,12 +58,12 @@ const P={
    vol('Music','music','musicOn'); vol('Sound effects','sfx','sfxOn');
    const sw=(name,k,note)=>{ const s=el('div','set'),l=el('span'); l.textContent=name; s.append(l,toggle(k,name)); if(note){ const n=el('small'); n.textContent=note; s.append(n); } b.append(s); };
    sw('Vibration','vibrate',navigator.vibrate?'A tiny buzz when a brick clicks home.':'This device or browser can’t vibrate, so this won’t do anything here.'); sw('Reduced motion','reduced','Calmer animations. No shaking or flying confetti.');
-   b.append(btn('Reset save data',()=>confirmBox('Reset save data?','This clears your room and your settings.','Reset',()=>{ store.del(KEY); store.del(SKEY); location.reload(); }),'danger')); }],
+   b.append(btn('Reset save data',()=>confirmBox('Reset save data?','This clears your room and your settings.','Reset',()=>{ store.del(KEY); store.del(SKEY); screen='title'; location.reload(); }),'danger')); }],
  news:['What’s New',b=>{ for(const [v,t] of CHANGES){ const h=el('h3'),p=el('p'); h.textContent='v'+v; p.textContent=t; b.append(h,Array.isArray(t)?list(t):p); } }],
  credits:['Credits',b=>{ b.innerHTML='<img class="logo" src="icons/kralnu-logo.png" width="112" height="112" alt="Kralnu Games logo"><p style="text-align:center">Brick by Brick<br>by Kralnu Games</p><p>Ideas, design and testing by Kris. Built with Claude, an AI by Anthropic. Produced with Muse, an AI by Meta.</p><p>The pixel art, lettering, music and sounds were all made for this game. Nothing third-party is used.</p><p><a href="https://kralnugames.com" target="_blank" rel="noopener">kralnugames.com</a><br><a href="mailto:hello@kralnugames.com">hello@kralnugames.com</a></p>'; }],
  review:['Review',b=>{ b.innerHTML='<p>Tell us what felt good and what didn’t. It opens an email to hello@kralnugames.com.</p>'; const a=el('a','btn'); a.href='mailto:hello@kralnugames.com?subject='+encodeURIComponent('Brick by Brick v'+VERSION+' feedback'); a.textContent='Write an email'; b.append(a); }],
  support:['Support',b=>{ b.innerHTML='<p>Enjoying the game? You can support Kralnu Games on Ko-fi.</p>'; const a=el('a','btn'); a.href='https://ko-fi.com/kralnu90'; a.target='_blank'; a.rel='noopener'; a.textContent='ko-fi.com/kralnu90'; b.append(a); }],
- latest:['Get Latest Version',b=>{ const p=el('p'); p.textContent='You have v'+VERSION+'. Checking…'; b.append(p); const go=btn('Reload the latest copy',async()=>{ p.textContent='Fetching a fresh copy…'; if(!await online()){ p.textContent='No connection right now. Your game still works offline.'; return; } await forceUpdate(); }); b.append(go); const n=el('p'); n.style.marginTop='14px'; n.textContent='Your room and settings are kept.'; b.append(n); online().then(v=>{ p.textContent=!v?`You have v${VERSION}. Couldn’t check for a newer one, there may be no connection.`:newer(v)?`You have v${VERSION}. Version ${v} is ready.`:`You have v${VERSION}, the latest version.`; }); }],
+ latest:['Get Latest Version',b=>{ const p=el('p'); p.textContent='You have v'+VERSION+'. Checking…'; b.append(p); const go=btn('Reload the latest copy',async()=>{ go.disabled=true; p.textContent='Downloading a fresh copy…'; const why=await getLatest(); if(why){ p.textContent=why; go.textContent='Try again'; go.disabled=false; } }); b.append(go); const n=el('p'); n.style.marginTop='14px'; n.textContent='Your room and settings are kept.'; b.append(n); online().then(v=>{ if(go.disabled) return; p.textContent=!v?`You have v${VERSION}. Couldn’t check for a newer one, there may be no connection.`:newer(v)?`You have v${VERSION}. Version ${v} is ready.`:`You have v${VERSION}, the latest version.`; }); }],
  install:['Install',b=>{ b.innerHTML='<p>To put Brick by Brick on your home screen:</p><ul><li>Tap the Share button in Safari.</li><li>Choose “Add to Home Screen”.</li></ul>'; }]};
 const el=(t,c)=>{ const e=document.createElement(t); if(c) e.className=c; return e; };
 const list=t=>{ const u=el('ul'); for(const x of t){ const l=el('li'); l.textContent=x; u.append(l); } return u; };
@@ -88,10 +88,25 @@ addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; if
 async function install(){ if(installEvt){ const e=installEvt; e.prompt(); await e.userChoice; installEvt=null; drawTitle(); } else open('install'); }
 const newer=v=>{ const a=String(v).split('.').map(Number),b=VERSION.split('.').map(Number); for(let i=0;i<3;i++) if((a[i]||0)!==(b[i]||0)) return (a[i]||0)>(b[i]||0); return false; };
 async function online(){ try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); return r.ok?(await r.json()).version:null; }catch(e){ return null; } }
-async function forceUpdate(){ suspend(); try{ const reg=await navigator.serviceWorker?.getRegistration(); if(reg) await reg.unregister(); for(const k of await caches.keys()) if(k.startsWith('brickbybrick-')) await caches.delete(k); }catch(e){} location.reload(); }
-const offer=()=>{ $('#update').hidden=false; }; $('#updNo').onclick=()=>$('#update').hidden=true;
-$('#updBtn').onclick=()=>{ suspend(); $('#update').hidden=true; if(waiting){ navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true}); waiting.postMessage('go'); setTimeout(forceUpdate,4000); } else forceUpdate(); };
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{ const see=w=>{ if(w&&navigator.serviceWorker.controller){ waiting=w; offer(); } }; see(reg.waiting); reg.addEventListener('updatefound',()=>{ const w=reg.installing; w&&w.addEventListener('statechange',()=>{ if(w.state==='installed') see(w); }); }); }).catch(()=>{}); }
+// Updating never deletes the copy you have. The new one is fully downloaded first, and only then do we switch over.
+// Returns nothing when it worked (the page reloads), or a plain sentence saying why it didn't.
+const NOSIGNAL='No connection right now. Your game still works offline.', FAILED='That download didn’t finish. Your game is unchanged.';
+const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('too slow')),ms))]);
+const installed=w=>new Promise((yes,no)=>{ const look=()=>{ if(w.state==='redundant') no(Error('install failed')); else if(w.state!=='installing') yes(w); }; w.addEventListener('statechange',look); look(); });
+let updating=null;
+const getLatest=()=>updating||(updating=runUpdate().finally(()=>{ updating=null; }));
+async function runUpdate(){ suspend(); const v=await within(online(),10000).catch(()=>null); if(!v&&!waiting) return NOSIGNAL;
+  try{ const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg){ if(!waiting) await within(reg.update(),20000); const w=waiting||reg.waiting||reg.installing;
+      if(w){ await within(installed(w),60000); if(w.state!=='activated'){ const swapped=new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})); w.postMessage('go'); await within(swapped,10000); } }
+      else if(newer(v)) return 'The new version is still on its way out. Try again in a few minutes.';
+      else if(reg.active){ const ch=new MessageChannel(), done=new Promise((yes,no)=>{ ch.port1.onmessage=e=>e.data?yes():no(Error('refresh failed')); }); reg.active.postMessage('refresh',[ch.port2]); await within(done,60000); } }
+    else { const all=[location.pathname,...performance.getEntriesByType('resource').map(r=>r.name).filter(u=>u.startsWith(location.origin)&&!u.includes('version.json'))]; await within(Promise.all([...new Set(all)].map(u=>fetch(u,{cache:'reload'}).then(r=>{ if(!r.ok) throw Error(u); return r.blob(); }))),60000); }
+  }catch(e){ return await online()?FAILED:NOSIGNAL; }
+  suspend(); location.reload(); return ''; }
+const offer=()=>{ if(!updating) $('#update').hidden=false; }; $('#updNo').onclick=()=>$('#update').hidden=true;
+$('#updBtn').onclick=async()=>{ const s=$('#update span'),b=$('#updBtn'); if(b.disabled) return; b.disabled=true; s.textContent='Downloading the new version…'; const why=await getLatest(); if(why){ s.textContent=why; b.textContent='Try again'; b.disabled=false; } };
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(reg=>{ const see=w=>{ if(w&&navigator.serviceWorker.controller){ waiting=w; offer(); } }; see(reg.waiting); reg.addEventListener('updatefound',()=>{ const w=reg.installing; w&&w.addEventListener('statechange',()=>{ if(w.state==='installed') see(w); else if(w===waiting) waiting=null; }); }); }).catch(()=>{}); }
 online().then(v=>{ if(v&&newer(v)) offer(); });
 
 /* ---------- go ---------- */

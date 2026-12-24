@@ -1,6 +1,8 @@
 # NOTES: handover
 
-**Status:** v0.1.1, live at kralnugames.com/brick-by-brick/ but unlisted. Muse playtested v0.1.0. Kris has played v0.1.1 and cleared a 1,000 pile (see Playtests). Not on the hub and not announced; `noindex` is set in `index.html`.
+**Status:** v0.1.2, live at kralnugames.com/brick-by-brick/ and listed on the hub (games room, homepage tile and news) since 24 Dec 2026. `noindex` is gone, so search engines can find it. Muse playtested v0.1.0. Kris has played v0.1.1 and cleared a 1,000 pile (see Playtests).
+
+v0.1.2 is a Kralnu Standard pass: safer updates, a reset fix and page tags. Nothing about how the game plays changed; the agreed next update below is still to do.
 
 ## Who worked on it
 - Kris: ideas, design, testing
@@ -42,6 +44,7 @@ Not yet: a 2,000 pile. Checking its speed is fine, but don't ship it until the c
 - Bricks sit in layers. One is awake (bright, pickable) if it belongs to the current rule and is in the top layer left, or is at least 75% uncovered. The rest sleep: grey, flat, eyes shut. The bottom layer only ever contains red long, blue square, yellow slope and green wheel, so no brick is impossible.
 - Two gaps in the bottom layer (`HUG` in `game.js`) sit over teddy's ear and paw, and two bricks in the layer above (`PEEKS`) cover them, so both appear before the end.
 - Each colour has its own picture (heart, drop, sun, leaf) on both bricks and tubs.
+- Updates (`runUpdate` in `main.js`): the new version downloads in full before anything is switched, and the old offline copy is never deleted first. Any failure leaves the game as it was and offers Try again.
 - Saves: `brickbybrick.save` and `brickbybrick.settings` in localStorage. A room is rebuilt from its seed plus the list of sorted bricks.
 
 - Before/after slider: 0 is Before (buried), 100 is After (clean). In between it shows the room part-tidied.
@@ -51,6 +54,7 @@ Not yet: a 2,000 pile. Checking its speed is fine, but don't ship it until the c
 1. Change the version in `js/version.js`, `version.json` and `sw.js` together, and add a What's New line.
 2. If you add a file, add it to `FILES` in `sw.js`.
 3. Run the tests in the README.
+4. On the hub (`kralnu90.github.io`): post to `news.json` and change the version on the card in `play/index.html`.
 
 ## Known limits
 - Not yet tried on an iPhone.

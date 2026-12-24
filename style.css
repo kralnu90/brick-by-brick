@@ -9,6 +9,7 @@ h1,h2,h3,p{margin:0;font-weight:400}
 button{font:inherit;color:inherit}
 .btn{border:0;cursor:pointer;background:var(--cream);color:var(--ink);min-height:48px;padding:8px 16px;font-size:20px;line-height:1.1;display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 -3px 0 var(--ink),0 3px 0 #d2ad7c,0 6px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),-3px 3px 0 var(--ink),3px 3px 0 var(--ink);margin:3px 3px 6px;text-decoration:none}
 .btn:active{transform:translateY(3px);box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
 .btn.primary{background:var(--sun);font-size:30px;min-height:66px;box-shadow:0 -3px 0 var(--ink),inset 0 4px 0 #ffec9a,0 5px 0 var(--sund),0 8px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),-3px 5px 0 var(--ink),3px 5px 0 var(--ink);margin-bottom:8px}
 .btn.primary:active{box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
 .btn.square{width:48px;padding:0;flex:none}
