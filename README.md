@@ -1,0 +1,18 @@
+# Brick by Brick
+
+A cosy pixel-art tidy-up from Kralnu Games. One playroom, sixty bricks, a buried teddy and a rocket.
+
+Prototype **v0.1.0**. HTML, CSS and JavaScript with no build step, no ads, no accounts and no tracking.
+
+**Run it:** `python3 -m http.server 8123` in this folder, then open `http://localhost:8123`.
+
+**Test it** (Playwright needed for the browser tests):
+
+- `node tests/check.mjs` – versions, offline file list, and 3,000 random rooms are all solvable
+- `node tests/pile.cjs http://localhost:8123/` – how easy the bricks are to see in random piles
+- `node tests/play.cjs http://localhost:8123/ <screenshot folder> phone` – full playthrough (`phone`, `small`, `tall` or `desktop`; add `reduced` for reduced motion)
+- `node tests/pwa.cjs` – install, offline, update and Back button
+
+Ideas, design and testing by Kris. Built with Claude, an AI by Anthropic. Produced with Muse, an AI by Meta.
+
+[kralnugames.com](https://kralnugames.com) · hello@kralnugames.com

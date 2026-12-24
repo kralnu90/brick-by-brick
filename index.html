@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brick by Brick</title>
+<meta name="description" content="A cosy pixel-art tidy-up. Sort the bricks, rescue teddy, build a rocket. A prototype from Kralnu Games.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a2850">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brick by Brick">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/brick-pixel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A playroom buried in toy bricks" role="img"></canvas>
+
+<header id="hud" hidden>
+  <div class="row">
+    <div id="meter" role="progressbar" aria-label="Room tidy" aria-valuemin="0" aria-valuemax="100"><i></i><span>Room tidy: 0%</span></div>
+    <button id="pauseBtn" class="btn square" aria-label="Pause"><b class="ic" data-ic="pause"></b></button>
+  </div>
+  <p id="msg" role="status" aria-live="polite"></p>
+</header>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<div id="banner" aria-hidden="true" hidden></div>
+<button id="action" class="btn primary" hidden></button>
+
+<main id="title">
+  <h1 class="sr">Brick by Brick</h1>
+  <canvas id="logo" width="172" height="92" aria-hidden="true"></canvas>
+  <div class="menu">
+    <button id="playBtn" class="btn primary"><b class="ic" data-ic="play"></b><span>Play</span></button>
+    <div class="tiles" id="titleTiles"></div>
+    <small id="ver"></small>
+  </div>
+</main>
+
+<section id="end" hidden aria-label="The end">
+  <h2>Room tidy. Teddy rescued. Rocket launched.</h2>
+  <div id="ba"><canvas id="baAfter"></canvas><canvas id="baBefore"></canvas><i id="baLine"></i><em class="l">Before</em><em class="r">After</em>
+    <input id="baRange" type="range" min="0" max="100" value="50" aria-label="Slide to compare the room before and after"></div>
+  <div class="pair"><button id="again" class="btn primary"><b class="ic" data-ic="again"></b><span>Play again</span></button><button id="endHome" class="btn square" aria-label="Main menu"><b class="ic" data-ic="home"></b></button></div>
+</section>
+
+<div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle" tabindex="-1">
+  <div class="phead"><button id="back" class="btn">← Back</button><h2 id="pTitle"></h2></div><div id="pBody"></div></section></div>
+
+<div id="update" hidden role="status"><span>A new version is available</span><button class="btn" id="updBtn">Update</button><button class="btn square" id="updNo" aria-label="Not now">x</button></div>
+<noscript><p style="color:#fff;padding:2em">Brick by Brick needs JavaScript to run.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

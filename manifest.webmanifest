@@ -1,0 +1,2 @@
+{"id":"./","name":"Brick by Brick","short_name":"Brick by Brick","description":"A cosy pixel-art tidy-up. Sort the bricks, rescue teddy, build a rocket.","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#3a2850","theme_color":"#3a2850","lang":"en-GB","categories":["games"],
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
