@@ -1,5 +1,9 @@
 # Brick by Brick
 
+### [▶ Play Brick by Brick](https://kralnugames.com/brick-by-brick/)
+
+Free, in your browser, on phone or desktop. It works offline once it has loaded.
+
 A cosy pixel-art tidy-up from Kralnu Games. One playroom, 60, 300 or 1,000 bricks, a buried teddy and a rocket.
 
 Prototype **v0.1.1**. HTML, CSS and JavaScript with no build step, no ads, no accounts and no tracking.
@@ -16,4 +20,10 @@ Prototype **v0.1.1**. HTML, CSS and JavaScript with no build step, no ads, no ac
 
 Ideas, design and testing by Kris. Built with Claude, an AI by Anthropic. Produced with Muse, an AI by Meta.
 
-[kralnugames.com](https://kralnugames.com) · hello@kralnugames.com
+## Links
+
+- **Play:** [kralnugames.com/brick-by-brick](https://kralnugames.com/brick-by-brick/)
+- **More games:** [kralnugames.com](https://kralnugames.com)
+- **Feedback:** [hello@kralnugames.com](mailto:hello@kralnugames.com)
+- **Support:** enjoying the game? You can support Kralnu Games on [Ko-fi](https://ko-fi.com/kralnu90)
+- **Project notes:** [NOTES.md](NOTES.md)
